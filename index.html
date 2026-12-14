@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chore Quest</title>
+<meta name="description" content="A two-player chore game: roll for weekday chores, deal out the Saturday clean, and win the weekly showdown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&family=Pixelify+Sans:wght@700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a playful game for two at home
+   IDEA a tabletop game show: scoreboard, dice, a referee, a weekly tug-of-war for prizes
+   PICTURE the live game table: today's chore card with two big dice
+   COLOUR white ground, ink, tomato (player 1), cobalt (player 2), sunny yellow for wins
+   TYPE Lilita One display + Nunito text
+   LAYOUT scoreboard band, then the table; on wide screens table left, quests and shop right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#1a1a1a,#f4f1ea);--soft:light-dark(#f3f1ec,#202020);--line:light-dark(#e2ded4,#333);--mute:light-dark(#66625a,#a9a59c);--p0:#ff4f3a;--p1:#2d5bff;--sun:#ffd23f;--sunInk:#1a1a1a;--ok:light-dark(#178a4c,#4cd08a)}
+:root{--disp:"Lilita One",Nunito,sans-serif;--band:var(--sun);--bandInk:#1a1a1a}
+html[data-skin=arcade]{color-scheme:dark;--bg:#120c2b;--ink:#f3f0ff;--soft:#1c1440;--line:#3a2d73;--mute:#b3a8e0;--p0:#ff3ea5;--p1:#13b8d6;--sun:#ffe14d;--sunInk:#120c2b;--band:#2a1a66;--bandInk:#ffe14d;--disp:Bungee,sans-serif;--ok:#4cf08a}
+html[data-skin=blocks]{--p0:#b8482c;--p1:#3a6fd6;--sun:#f2c94c;--sunInk:#2b1d0e;--band:#5fa83a;--bandInk:#14230b;--disp:"Pixelify Sans",monospace;--ok:#3f8f24}
+html[data-skin=blocks] .top{box-shadow:inset 0 -16px 0 #7a5230}
+html[data-skin=blocks] .top .wrap{padding-bottom:16px}
+html[data-skin=blocks] .pl,html[data-skin=blocks] .card,html[data-skin=blocks] .table,html[data-skin=blocks] button,html[data-skin=blocks] .die,html[data-skin=blocks] .chip,html[data-skin=blocks] .cost,html[data-skin=blocks] .bubble,html[data-skin=blocks] .bar,html[data-skin=blocks] .crown,html[data-skin=blocks] .tag,html[data-skin=blocks] .die i,html[data-skin=blocks] .tl li{border-radius:0}
+html[data-skin=blocks] .pl,html[data-skin=blocks] .card{box-shadow:inset -6px -6px 0 rgba(0,0,0,.22),inset 6px 6px 0 rgba(255,255,255,.18)}
+html[data-skin=maze]{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#0a0a1f;--line:#2121de;--mute:#b9b9e6;--p0:#ff3b3b;--p1:#19c2c2;--sun:#ffd800;--sunInk:#000;--band:#000;--bandInk:#ffd800;--disp:"Press Start 2P",monospace;--ok:#3cff6b}
+html[data-skin=maze] .top{background-image:radial-gradient(circle,#ffd800 3px,transparent 3.5px);background-size:24px 24px;background-repeat:repeat-x;background-position:0 calc(100% - 8px);border-bottom:6px double #2121de}
+html[data-skin=maze] .top .wrap{padding-bottom:22px}
+html[data-skin=maze] .table,html[data-skin=maze] .card{border:4px double #2121de}
+html[data-skin=maze] h1{font-size:clamp(20px,5vw,38px);line-height:1.3}
+html[data-skin=maze] h2{font-size:18px;line-height:1.4}
+html[data-skin=maze] .pl .pts{font-size:clamp(26px,6vw,40px)}
+html[data-skin=maze] .card .task{font-size:clamp(16px,3.4vw,22px);line-height:1.4}
+html[data-skin=maze] button.big{font-size:15px}
+html[data-skin=maze] .cost,html[data-skin=maze] summary{font-size:14px}
+.skins{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.skins span{font-weight:800;font-size:14px}
+.skin{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 10px;border-radius:99px;border:2px solid currentColor;background:transparent;color:inherit;font-size:14px}
+.skin.on{background:var(--bandInk);color:var(--band)}
+.skin i{width:14px;height:14px;border-radius:50%;display:inline-block}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3,.disp{font-family:var(--disp);font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:28px;margin-bottom:12px}h3{font-size:20px}
+.top{background:var(--band);color:var(--bandInk);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
+.tophead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.tophead p{margin:4px 0 0;font-weight:700}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:18px}
+.pl{border-radius:18px;padding:14px 16px;color:#fff;position:relative}
+.pl.p0{background:var(--p0)}.pl.p1{background:var(--p1)}
+.pl .nm{font-weight:800;font-size:17px}
+.pl .pts{font-family:var(--disp);font-size:clamp(38px,8vw,56px);line-height:1}
+.pl .sub{font-size:14px;font-weight:700;opacity:.92}
+.crown{position:absolute;top:10px;right:12px;background:var(--sun);color:var(--sunInk);font-weight:800;font-size:13px;padding:3px 9px;border-radius:99px}
+.grid{display:grid;gap:28px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.weekbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.weekbar b{font-family:var(--disp);font-weight:400;font-size:20px}
+.addpts{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;margin-top:8px}
+.addpts select,.addpts input{font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.addpts .full{grid-column:1/-1}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.days button{flex:1 0 auto;min-width:48px}
+button{font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;min-height:44px}
+button:hover{background:var(--soft)}button:active{transform:translateY(1px)}
+button.on{background:var(--ink);color:var(--bg)}
+button.big{font-family:var(--disp);font-weight:400;font-size:24px;background:var(--sun);color:var(--sunInk);border-color:var(--sunInk);padding:12px 26px;box-shadow:0 4px 0 var(--sunInk)}
+button.big:active{box-shadow:0 1px 0 var(--sunInk);transform:translateY(3px)}
+button.sm{min-height:36px;padding:5px 10px;font-size:14px;border-width:1.5px}
+button.c0{border-color:var(--p0);color:var(--p0)}button.c1{border-color:var(--p1);color:var(--p1)}
+button:disabled{opacity:.4;cursor:default}
+.table{background:var(--soft);border-radius:22px;padding:clamp(16px,3vw,28px);border:2px solid var(--line)}
+.ref{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.ref svg{width:64px;height:64px;flex:none}
+.bubble{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700}
+.card{background:var(--bg);border:2px solid var(--ink);border-radius:16px;padding:16px 18px}
+.card .lbl{font-size:14px;font-weight:800;color:var(--mute)}
+.card .task{font-family:var(--disp);font-size:clamp(24px,4.5vw,34px);line-height:1.1;margin:4px 0}
+.dice{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:18px 0}
+.dcol{text-align:center;font-weight:800}
+.die{width:min(120px,30vw);aspect-ratio:1;margin:6px auto;border-radius:22%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14%;gap:4%;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.die.p0{background:var(--p0)}.die.p1{background:var(--p1)}
+.die i{border-radius:50%;background:#fff;visibility:hidden}
+.die.lose{outline:5px solid var(--sun);outline-offset:4px}
+.spin{animation:sp .12s linear infinite}
+@keyframes sp{50%{transform:rotate(14deg) scale(.94)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.center{text-align:center}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.done{color:var(--ok);font-weight:800}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}
+.tl li.isdone .tn{text-decoration:line-through;color:var(--mute)}
+.chk{width:30px;height:30px;min-height:30px;padding:0;border-radius:8px;font-size:16px;line-height:1}
+.chk.y{background:var(--ok);border-color:var(--ok);color:#fff}
+.tn{font-weight:700}.tn small{display:block;color:var(--mute);font-weight:700;font-size:13px}
+.who{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.chip{border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800;color:#fff;border:0;min-height:30px;white-space:nowrap}
+.chip.p0{background:var(--p0)}.chip.p1{background:var(--p1)}
+.tag{font-size:12px;font-weight:800;background:var(--sun);color:var(--sunInk);border-radius:6px;padding:1px 6px;margin-left:4px}
+.grp{font-weight:800;color:var(--mute);font-size:14px;margin:14px 0 6px}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:10px 0 4px;background:var(--line)}
+.bar span{display:block}
+.row{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
+.side{display:grid;gap:28px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line)}
+.q b{display:block}.q small{color:var(--mute);font-weight:700}
+.prize{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--line)}
+.tug{position:relative;height:22px;border-radius:99px;background:var(--line);margin:12px 0 6px;overflow:hidden}
+.tug .f{position:absolute;top:0;bottom:0}
+.tug .mk{position:absolute;top:3px;bottom:3px;width:2px;background:var(--bg);opacity:.8}
+.tug .mid{position:absolute;top:-2px;bottom:-2px;left:calc(50% - 2px);width:4px;background:var(--ink)}
+.lead{font-family:var(--disp);font-size:24px;line-height:1.15;margin:4px 0}
+.tier{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;border-bottom:1.5px solid var(--line)}
+.tier.hit{background:color-mix(in srgb,var(--sun) 18%,transparent);border-radius:12px;padding-inline:10px;border-color:transparent}
+.tier ul{margin:2px 0 0;padding-left:18px;font-size:14px;font-weight:700}
+.past{background:var(--soft);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.past .acts{margin-top:8px}
+.cost{font-family:var(--disp);font-size:22px;background:var(--sun);color:var(--sunInk);border-radius:10px;padding:4px 10px;white-space:nowrap}
+.rules{margin:0;padding-left:20px}.rules li{margin:4px 0}
+details{border-top:2px solid var(--line);padding-top:12px}
+summary{font-family:var(--disp);font-size:22px;cursor:pointer}
+.log{list-style:none;padding:0;margin:10px 0;font-size:14px}.log li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+input{font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.note{font-size:14px;color:var(--mute);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;z-index:9;max-width:90vw}
+</style>
+</head>
+<body>
+
+<section class="band top"><div class="wrap">
+  <div class="tophead"><div><h1>Chore Quest</h1><p>Roll it, do it, beat your partner by enough to win.</p></div><div class="note" id="status" style="color:inherit">Connecting…</div></div>
+  <div class="board" id="board"></div>
+  <div class="skins" id="skins"></div>
+</div></section>
+
+<section class="band"><div class="wrap grid">
+  <div>
+    <div class="weekbar"><b id="weeklabel"></b><button class="sm" id="thisweek">Back to this week</button></div>
+    <div class="days" id="days"></div>
+    <div class="table" id="table"></div>
+  </div>
+  <div class="side">
+    <div><h2>Bonus quests</h2><p class="note" style="margin:-6px 0 6px">Monthly jobs, any day. Claim once per month (big ones once per quarter).</p><div id="quests"></div></div>
+    <div><h2>Add points</h2><p class="note" style="margin:-6px 0 0">For anything done off the board, or to fix a score. Use a minus number to take points away.</p>
+      <form class="addpts" id="addpts"><select id="ap_who" aria-label="Player"></select><input id="ap_pts" type="number" inputmode="numeric" step="1" value="10" aria-label="Points"><input class="full" id="ap_why" placeholder="What was it for? e.g. Cleaned the car" aria-label="Reason"><input id="ap_date" type="date" aria-label="Date"><button type="submit">Add</button></form></div>
+    <div><h2>Weekly showdown</h2><div id="shop"></div></div>
+    <div>
+      <h2>House rules</h2>
+      <ol class="rules">
+        <li>Weekdays: two set chores a day, a laundry job plus one more. Both roll; the high roll picks the chore they want, the other person gets the rest. 10 points each. Ties re-roll.</li>
+        <li>Take one off your partner's plate: 1.5x points.</li>
+        <li>Help out on any chore: +5 for the helper.</li>
+        <li>Saturday: the roll deals the big clean into two fair hands. The captain rotates weekly and gets dealt first.</li>
+        <li>Weekly showdown: points reset every Monday. Win the week by 20+ and you claim a prize from your partner. Win by 50+ or 90+ for bigger prizes. Under 20 is a draw, so nobody gets anything.</li>
+      </ol>
+    </div>
+    <details><summary>Ledger and settings</summary>
+      <ul class="log" id="log"></ul>
+      <div class="note">Player names</div>
+      <div class="names"><input id="n0" aria-label="Player 1 name"><input id="n1" aria-label="Player 2 name"></div>
+      <div class="acts"><button class="sm" id="saveNames">Save names</button></div>
+    </details>
+  </div>
+</div></section>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+// Paste your Google Apps Script web app URL here (see README).
+const SHEET_API_URL="";
+
+const FIXED={1:[["Wash and dry all towels","Bath, hand and kitchen towels"],["Microwave steam-clean","Steam a bowl of water for 2 minutes, then wipe the inside"]],2:[["Fold all towels","Fold and put every towel away"],["Put away dishes","Empty the rack or dishwasher and put everything away"]],3:[["Wash and dry whites","Start the load, move it to the dryer"],["Wipe appliance fronts","Fridge, dishwasher and oven fronts and handles"]],4:[["Fold whites","Fold and put away"],["Wash and dry darks","Start the load, move it to the dryer"]],5:[["Fold darks","Fold and put away"],["Clean the stove","Wipe the stovetop and grates"]]};
+const POOL=[{t:"Microwave steam-clean",d:"Steam a bowl of water for 2 minutes, then wipe the inside"},{t:"Wipe appliance fronts",d:"Fridge, dishwasher and oven fronts and handles"},{t:"Clean the stove",d:"Wipe the stovetop and grates"},{t:"Put away dishes",d:"Empty the rack or dishwasher and put everything away"}];
+const SAT=[["Floors","Vacuum",15],["Floors","Mop",15],["Bathroom","Toilet bowl",10],["Bathroom","Bathroom counter, sink and mirror",10],["Bathroom","Bathtub",15],["Around the house","Put away everything in the house",10],["Around the house","Sweep the balcony",5]];
+const QUESTS=[["sheets","Wash and change bedsheets","",15,"m"],["rbed","Wash Rhodey's bedding","",15,"m"],["dustbed","Dust the bedroom","bed frame, shelves, dresser",15,"m"],["bathtex","Wash bathroom rugs and curtain","",15,"m"],["dustopen","Dust open shelving and TV stand","",15,"m"],["glass","Wipe windows and glass door","",20,"m"],["food","Declutter food inventory","epic",30,"q"],["fan","Wipe the fan","epic",30,"q"],["lights","Wipe all light fixtures","epic",30,"q"],["cabs","Wipe all cabinet fronts","epic",40,"q"]];
+const TIERS=[[20,"Small win",["Winner picks the food","Winner rules the remote: movie or show of their choice","Loser is on Rhodey duty: every walk for a full day"]],[50,"Big win",["Loser cooks the winner's dinner pick","Breakfast in bed, served by the loser","20-minute back massage from the loser"]],[90,"Blowout",["Loser buys the winner a $100 gift","Loser plans and pays for date night"]]];
+const SPAN=120;
+const QUIPS=["Rhodey says: paws on deck.","Rhodey has inspected the dice. They are fair.","No treats until this is done.","Rhodey is watching. Mostly napping, but watching.","Clean floors mean more zoomies.","Ruff day? Roll anyway."];
+
+const SKINS=[["arcade","Retro arcade","#2a1a66","#ff3ea5"],["blocks","Block world","#5fa83a","#7a5230"],["maze","Maze chase","#000","#ffd800"]];
+let skin="arcade";
+function applySkin(k){if(!SKINS.some(x=>x[0]===k))k="arcade";skin=k;document.documentElement.setAttribute("data-skin",k);$("skins").innerHTML='<span>Theme</span>'+SKINS.map(x=>`<button class="skin ${x[0]===k?"on":""}" data-skin="${x[0]}"><i style="background:${x[2]};box-shadow:6px 0 0 ${x[3]}"></i>&nbsp;${x[1]}</button>`).join("")}
+let names=["Amanda","Husband"],days={},quests={},spent={},sel=ymd(new Date()),rolling=null,db=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parse(s){const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function monday(d){const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function weekNo(d){return Math.floor((monday(d).getTime()-new Date(2026,0,5).getTime())/6048e5)}
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200)}
+function nm(i){return names[i]||("Player "+(i+1))}
+
+function earnedFor(task){const out=[0,0];if(!task.done)return out;const bonus=task.owner!==task.orig?1.5:1;out[task.owner]+=Math.round(task.pts*bonus);if(task.help)out[1-task.owner]+=5;return out}
+function totals(from,to){const t=[0,0];for(const k in days){if(from&&(k<from||k>to))continue;for(const tk of days[k].tasks||[]){const e=earnedFor(tk);t[0]+=e[0];t[1]+=e[1]}}for(const k in quests){const q=quests[k];if(from&&(q.date<from||q.date>to))continue;t[q.by]+=q.pts}return t}
+function wk(m){const e=new Date(m);e.setDate(e.getDate()+6);return[ymd(m),ymd(e)]}
+function tierOf(lead){let t=-1;TIERS.forEach((x,i)=>{if(lead>=x[0])t=i});return t}
+function pastWeeks(){const cur=ymd(monday(new Date())),set=new Set();for(const k in days)set.add(ymd(monday(parse(k))));for(const k in quests)set.add(ymd(monday(parse(quests[k].date))));return [...set].filter(w=>w<cur).sort().reverse().map(w=>{const[f,t]=wk(parse(w)),sc=totals(f,t),lead=Math.abs(sc[0]-sc[1]),win=sc[0]===sc[1]?-1:(sc[0]>sc[1]?0:1);return{w,sc,lead,win,tier:win<0?-1:tierOf(lead)}})}
+function record(){const r=[0,0];pastWeeks().forEach(x=>{if(x.tier>=0)r[x.win]++});return r}
+
+function renderBoard(){const[wf,we]=wk(monday(new Date()));const w=totals(wf,we),rec=record();const lead=w[0]===w[1]?-1:(w[0]>w[1]?0:1);
+$("board").innerHTML=[0,1].map(i=>`<div class="pl p${i}">${lead===i?'<span class="crown">Crown</span>':""}<div class="nm">${esc(nm(i))}</div><div class="pts">${w[i]}</div><div class="sub">this week · ${rec[i]} ${rec[i]===1?"week":"weeks"} won</div></div>`).join("")}
+
+function renderDays(){const m=monday(parse(sel)),today=ymd(new Date()),lab=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];let h="";for(let i=0;i<7;i++){const d=new Date(m);d.setDate(d.getDate()+i);const k=ymd(d);const st=days[k];const done=st&&st.tasks&&st.tasks.length&&st.tasks.every(t=>t.done);h+=`<button class="sm ${k===sel?"on":""}" data-day="${k}">${lab[i]}${k===today?" ·":""}${done?" ✓":""}</button>`}
+h=`<button class="sm" data-shift="-7" aria-label="Previous week">‹</button>`+h+`<button class="sm" data-shift="7" aria-label="Next week">›</button>`;$("days").innerHTML=h;
+const cur=ymd(monday(new Date())),mk=ymd(m);$("weeklabel").textContent=(mk===cur?"This week · ":"")+"Week of "+m.toLocaleDateString(undefined,{month:"short",day:"numeric"});$("thisweek").hidden=mk===cur;
+if(renderDays.sel!==sel){renderDays.sel=sel;$("ap_date").value=sel}const opts=[0,1].map(i=>`<option value="${i}">${esc(nm(i))}</option>`).join("");if(renderDays.opts!==opts){const v=$("ap_who").value;renderDays.opts=opts;$("ap_who").innerHTML=opts;if(v)$("ap_who").value=v}}
+
+function dieHTML(n,p,extra){const map={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};let s="";for(let i=0;i<9;i++)s+=`<i style="visibility:${(map[n]||[]).includes(i)?"visible":"hidden"}"></i>`;return `<div class="die p${p} ${extra||""}">${s}</div>`}
+const REF=`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="var(--sun)"/><path d="M14 22 L10 8 L24 16Z M50 22 L54 8 L40 16Z" fill="#5d5d63"/><rect x="16" y="14" width="32" height="34" rx="14" fill="#8c8c93"/><path d="M18 26 q7-6 13 0 M33 26 q7-6 13 0" stroke="#e8e8ea" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="25" cy="30" r="2.6" fill="#1a1a1a"/><circle cx="39" cy="30" r="2.6" fill="#1a1a1a"/><path d="M20 38 q12 20 24 0 q-12 -4 -24 0Z" fill="#e8e8ea"/><ellipse cx="32" cy="37" rx="4" ry="3" fill="#1a1a1a"/></svg>`;
+
+function quip(){const d=parse(sel).getDate();return QUIPS[d%QUIPS.length]}
+
+function renderTable(){const d=parse(sel),dow=d.getDay(),st=days[sel];let h=`<div class="ref">${REF}<div class="bubble">${esc(quip())}</div></div>`;
+if(dow===0){h+=`<div class="card"><div class="lbl">Sunday</div><div class="task">Rest day</div><div>No roll today. Want extra points? Grab a bonus quest.</div></div>`}
+else if(dow===6)h+=renderSat(st,d);
+else h+=renderWeekday(st,dow);
+$("table").innerHTML=h}
+
+function taskList(st){let h=`<ul class="tl">`;st.tasks.forEach((t,i)=>{if(t.g&&t.g!=="extra"&&t.g!=="fixed"&&t.g!==taskList.g){taskList.g=t.g;h+=`</ul><div class="grp">${esc(t.g)}</div><ul class="tl">`}
+h+=`<li class="${t.done?"isdone":""}"><button class="chk ${t.done?"y":""}" data-act="sdone" data-i="${i}" aria-label="Mark done">${t.done?"✓":""}</button><div class="tn">${esc(t.n)}<small>${t.d?esc(t.d)+" · ":""}${t.pts} pts${t.owner!==t.orig?'<span class="tag">1.5x take-over</span>':""}${t.help?'<span class="tag">+5 helper</span>':""}</small></div><div class="who"><button class="chip p${t.owner}" data-act="sswap" data-i="${i}" aria-label="Hand to partner">${esc(nm(t.owner))}</button><button class="sm" data-act="shelp" data-i="${i}" aria-label="Toggle helper">${t.help?"−help":"+help"}</button></div></li>`});taskList.g="";return h+`</ul>`}
+function renderWeekday(st,dow){const fx=FIXED[dow];const r=rolling||(st&&st.rolls)||null;
+let h=`<div class="card"><div class="lbl">Two chores today · 10 points each</div><div class="task">${esc(fx.map(f=>f[0]).join(" + "))}${fx.length<2?" + mystery chore":""}</div><div>Roll the dice. The high roll picks which chore they want.</div>${fx.length<2?`<div class="note" style="margin-top:6px">Mystery bag: ${POOL.length-bagUsed().size} of ${POOL.length} chores left before it refills.</div>`:""}</div>`;
+h+=`<div class="dice">${[0,1].map(i=>`<div class="dcol">${dieHTML(r?r[i]:(i?5:2),i,(rolling?"spin":"")+(!rolling&&st&&st.rolls&&(st.rolls[i]>st.rolls[1-i])?" lose":""))}${esc(nm(i))}</div>`).join("")}</div>`;
+if(rolling)return h+`<p class="center disp" style="font-size:22px">Rolling…</p>`;
+if(!st)return h+`<div class="center"><button class="big" data-act="rollwk">Roll the dice</button></div>`;
+if(st.tasks[0].orig===-1){const w=st.rolls[0]>st.rolls[1]?0:1;return h+`<p class="center disp" style="font-size:22px;margin:0 0 10px">${esc(nm(w))} wins! Pick your chore</p><div class="acts" style="justify-content:center">${st.tasks.map((t,i)=>`<button class="big" data-act="pick" data-i="${i}">${esc(t.n)}</button>`).join("")}</div><p class="note center">${esc(nm(1-w))} gets the other one.</p><div class="acts" style="justify-content:center"><button class="sm" data-act="reroll">Re-roll</button></div>`}
+return h+taskList(st)+`<p class="note" style="margin:10px 0 0">Tap a name to take over your partner's chore for 1.5x.</p><div class="acts"><button class="sm" data-act="reroll">Re-roll</button></div>`}
+function renderSat(st,d){const cap=weekNo(d)%2;let h=`<div class="card"><div class="lbl">Saturday Showdown · captain: ${esc(nm(cap))}</div><div class="task">The big clean</div><div>${SAT.length} jobs, about ${SAT.reduce((a,b)=>a+b[2],0)} points on the table. Tap a name to hand a job over.</div></div>`;
+if(rolling)return h+`<div class="dice">${[0,1].map(i=>`<div class="dcol">${dieHTML(rolling[i],i,"spin")}${esc(nm(i))}</div>`).join("")}</div><p class="center disp" style="font-size:22px">Dealing…</p>`;
+if(!st)return h+`<div class="center" style="margin:20px 0"><button class="big" data-act="rollsat">Deal the chores</button><p class="note">Two fair hands by points. ${esc(nm(cap))} is dealt first this week.</p></div>`;
+const tot=[0,0],dn=[0,0];st.tasks.forEach(t=>{tot[t.owner]+=t.pts;if(t.done)dn[t.owner]+=t.pts});const all=tot[0]+tot[1]||1,doneAll=st.tasks.filter(t=>t.done).length;
+h+=`<div class="bar"><span style="width:${dn[0]/all*100}%;background:var(--p0)"></span><span style="width:${(tot[0]-dn[0])/all*100}%;background:color-mix(in srgb,var(--p0) 30%,transparent)"></span><span style="width:${(tot[1]-dn[1])/all*100}%;background:color-mix(in srgb,var(--p1) 30%,transparent)"></span><span style="width:${dn[1]/all*100}%;background:var(--p1)"></span></div>`;
+h+=`<div class="row"><span style="color:var(--p0)">${esc(nm(0))} ${dn[0]}/${tot[0]}</span><span>${doneAll}/${st.tasks.length} done</span><span style="color:var(--p1)">${esc(nm(1))} ${dn[1]}/${tot[1]}</span></div>`;
+let g="";h+=`<ul class="tl">`;st.tasks.forEach((t,i)=>{if(t.g!==g){g=t.g;h+=`</ul><div class="grp">${esc(g)}</div><ul class="tl">`}
+h+=`<li class="${t.done?"isdone":""}"><button class="chk ${t.done?"y":""}" data-act="sdone" data-i="${i}" aria-label="Mark done">${t.done?"✓":""}</button><div class="tn">${esc(t.n)}<small>${t.pts} pts${t.owner!==t.orig?'<span class="tag">1.5x take-over</span>':""}${t.help?'<span class="tag">+5 helper</span>':""}</small></div><div class="who"><button class="chip p${t.owner}" data-act="sswap" data-i="${i}" aria-label="Hand to partner">${esc(nm(t.owner))}</button><button class="sm" data-act="shelp" data-i="${i}" aria-label="Toggle helper" title="Partner helped">${t.help?"−help":"+help"}</button></div></li>`});
+h+=`</ul><div class="acts"><button class="sm" data-act="reroll">Re-deal</button></div>`;return h}
+
+function renderQuests(){const now=new Date(),mk=ymd(now).slice(0,7),qk=now.getFullYear()+"-"+Math.floor(now.getMonth()/3);
+const claimed={};for(const k in quests){const q=quests[k],d=parse(q.date),key=q.kind==="q"?d.getFullYear()+"-"+Math.floor(d.getMonth()/3):q.date.slice(0,7);if(key===(q.kind==="q"?qk:mk))claimed[q.qid]=q}
+$("quests").innerHTML=QUESTS.map(q=>{const c=claimed[q[0]];return `<div class="q"><div><b>${esc(q[1])}${q[4]==="q"?'<span class="tag">Epic</span>':""}</b><small>${q[3]} pts${q[2]&&q[2]!=="epic"?" · "+esc(q[2]):""}${c?" · claimed by "+esc(nm(c.by)):""}</small></div><div class="who">${c?`<button class="sm" data-act="qundo" data-k="${esc(c.id)}">Undo</button>`:[0,1].map(i=>`<button class="sm c${i}" data-act="qclaim" data-q="${q[0]}" data-p="${i}">${esc(nm(i))}</button>`).join("")}</div></div>`}).join("")}
+
+function renderShop(){const[wf,we]=wk(monday(new Date()));const sc=totals(wf,we),lead=Math.abs(sc[0]-sc[1]),win=sc[0]===sc[1]?-1:(sc[0]>sc[1]?0:1),t=win<0?-1:tierOf(lead);
+const pct=v=>Math.min(v,SPAN)/SPAN*50;let bar=`<div class="tug">`;if(win===0)bar+=`<span class="f" style="right:50%;width:${pct(lead)}%;background:var(--p0)"></span>`;if(win===1)bar+=`<span class="f" style="left:50%;width:${pct(lead)}%;background:var(--p1)"></span>`;TIERS.forEach(x=>{bar+=`<span class="mk" style="left:${50-pct(x[0])}%"></span><span class="mk" style="left:${50+pct(x[0])}%"></span>`});bar+=`<span class="mid"></span></div>`;
+const nxt=TIERS.find(x=>x[0]>lead);let msg;if(win<0)msg="Dead even. Anyone's week.";else if(t<0)msg=`${esc(nm(win))} leads by ${lead}. ${20-lead} more to escape draw territory.`;else msg=`${esc(nm(win))} leads by ${lead}: ${TIERS[t][1]} zone.${nxt?` ${nxt[0]-lead} more for ${nxt[1]}.`:""}`;
+let h=`<div class="lead">${msg}</div>${bar}<div class="row"><span style="color:var(--p0)">${esc(nm(0))} ${sc[0]}</span><span class="note">Ends Sunday night</span><span style="color:var(--p1)">${esc(nm(1))} ${sc[1]}</span></div>`;
+h+=TIERS.map((x,i)=>`<div class="tier ${i===t?"hit":""}"><span class="cost">${x[0]}+</span><div><b>${x[1]}</b><div class="note">Winner's choice: pick one</div><ul>${x[2].map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div></div>`).join("");
+const past=pastWeeks().slice(0,4);if(past.length){h+=`<h3 style="margin-top:18px">Past weeks</h3>`;h+=past.map(x=>{const cl=Object.values(spent).find(s=>s.week===x.w);const lab=parse(x.w).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+let body=x.tier<0?`<div class="note">${x.win<0?"Tie":esc(nm(x.win))+" won by "+x.lead}. Under 20, so it's a draw with no prize.</div>`:cl?`<div class="done">${esc(nm(x.win))} claimed: ${esc(cl.name)}</div>`:`<div><b>${esc(nm(x.win))} won by ${x.lead}: ${TIERS[x.tier][1]}!</b> Winner's choice, pick one:</div><div class="acts">${TIERS[x.tier][2].map(p=>`<button class="sm c${x.win}" data-act="claim" data-w="${x.w}" data-p="${esc(p)}">${esc(p)}</button>`).join("")}</div>`;
+return `<div class="past"><div class="row"><span>Week of ${esc(lab)}</span><span>${x.sc[0]} – ${x.sc[1]}</span></div>${body}</div>`}).join("")}
+$("shop").innerHTML=h}
+
+function renderLog(){const items=[];for(const k in quests){const q=quests[k];items.push([q.date,q.qid==="manual"?`${nm(q.by)}: ${q.name} (${q.pts>=0?"+":""}${q.pts})`:`${nm(q.by)} cleared ${q.name} (+${q.pts})`,"q",k])}for(const k in spent){const s=spent[k];items.push([s.date,`${nm(s.by)} claimed: ${s.name}`,"s",k])}
+items.sort((a,b)=>a[0]<b[0]?1:-1);$("log").innerHTML=items.length?items.slice(0,40).map(i=>`<li><span>${esc(i[0].slice(5))} · ${esc(i[1])}</span><button class="sm" data-act="logdel" data-t="${i[2]}" data-k="${esc(i[3])}">Undo</button></li>`).join(""):`<li class="note">Quests, added points and prizes show up here.</li>`;
+$("n0").value=names[0];$("n1").value=names[1]}
+
+function render(){renderBoard();renderDays();renderTable();renderQuests();renderShop();renderLog()}
+
+async function saveDay(k,data){days[k]=data;render();if(!db)return;try{await db.doc("days/"+k).set(data)}catch(e){toast("Couldn't save. Check your connection.")}}
+const roll=()=>1+Math.floor(Math.random()*6);
+function animate(done){let n=0;rolling=[roll(),roll()];render();const iv=setInterval(()=>{rolling=[roll(),roll()];renderTable();if(++n>9){clearInterval(iv);let r;do{r=[roll(),roll()]}while(r[0]===r[1]);rolling=null;done(r)}},90)}
+
+function bagUsed(){let used=new Set();Object.keys(days).filter(k=>k!==sel&&k<sel).sort().forEach(k=>(days[k].tasks||[]).forEach(t=>{if(t.g==="extra"&&POOL.some(c=>c.t===t.n)){used.add(t.n);if(used.size>=POOL.length)used=new Set()}}));return used}
+function pickChore(){const used=bagUsed();const left=POOL.filter(c=>!used.has(c.t));const from=left.length?left:POOL;return from[Math.floor(Math.random()*from.length)]}
+function rollWeekday(){animate(r=>{const lo=r[0]<r[1]?0:1,dow=parse(sel).getDay();const list=FIXED[dow].map(f=>({n:f[0],d:f[1],g:"fixed"}));if(list.length<2){const w=pickChore();list.push({n:w.t,d:w.d,g:"extra"})}
+list.forEach(t=>{t.pts=10;t.orig=t.owner=-1;t.done=false;t.help=false});saveDay(sel,{date:sel,rolls:r,tasks:list});toast(nm(1-lo)+" wins the roll!")})}
+function rollSat(){const cap=weekNo(parse(sel))%2;animate(r=>{const list=SAT.map(s=>({g:s[0],n:s[1],pts:s[2],r:Math.random()})).sort((a,b)=>b.pts-a.pts||a.r-b.r);const tot=[0,0];list.forEach((t,i)=>{let p=tot[0]===tot[1]?(i%2?1-cap:cap):(tot[0]<tot[1]?0:1);tot[p]+=t.pts;t.owner=t.orig=p;t.done=false;t.help=false;delete t.r});
+const order=SAT.map(s=>s[1]);list.sort((a,b)=>order.indexOf(a.n)-order.indexOf(b.n));saveDay(sel,{date:sel,rolls:r,tasks:list});toast("Hands dealt. Go team!")})}
+
+function mutate(fn){const st=JSON.parse(JSON.stringify(days[sel]));fn(st);saveDay(sel,st)}
+async function addDoc(col,data,store){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);data.id=id;store[id]=data;render();if(db)try{await db.doc(col+"/"+id).set(data)}catch(e){toast("Couldn't save.")}}
+async function delDoc(col,id,store){delete store[id];render();if(db)try{await db.doc(col+"/"+id).delete()}catch(e){toast("Couldn't save.")}}
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.skin){applySkin(b.dataset.skin);if(db)db.doc("game/settings").set({names,skin});return}
+if(b.dataset.day){sel=b.dataset.day;render();return}
+if(b.dataset.shift){const d=parse(sel);d.setDate(d.getDate()+Number(b.dataset.shift));sel=ymd(d);render();return}
+const a=b.dataset.act,i=Number(b.dataset.i);if(!a||rolling)return;
+if(a==="rollwk")rollWeekday();
+else if(a==="rollsat")rollSat();
+else if(a==="reroll"){const dow=parse(sel).getDay();dow===6?rollSat():rollWeekday()}
+else if(a==="wkdone")mutate(s=>s.tasks[0].done=true),toast("Nice! Points banked.");
+else if(a==="wkundo")mutate(s=>s.tasks[0].done=false);
+else if(a==="wkswap")mutate(s=>s.tasks[0].owner=1-s.tasks[0].owner);
+else if(a==="wkhelp")mutate(s=>s.tasks[0].help=!s.tasks[0].help);
+else if(a==="pick"){const w=days[sel].rolls[0]>days[sel].rolls[1]?0:1;mutate(s=>s.tasks.forEach((t,j)=>{t.orig=t.owner=j===i?w:1-w}))}
+else if(a==="sdone")mutate(s=>s.tasks[i].done=!s.tasks[i].done);
+else if(a==="sswap")mutate(s=>s.tasks[i].owner=1-s.tasks[i].owner);
+else if(a==="shelp")mutate(s=>s.tasks[i].help=!s.tasks[i].help);
+else if(a==="qclaim"){const q=QUESTS.find(x=>x[0]===b.dataset.q),p=Number(b.dataset.p);addDoc("quests",{qid:q[0],name:q[1],pts:q[3],kind:q[4],by:p,date:ymd(new Date())},quests);toast(nm(p)+" +"+q[3]+" quest points!")}
+else if(a==="qundo")delDoc("quests",b.dataset.k,quests);
+else if(a==="claim"){const x=pastWeeks().find(y=>y.w===b.dataset.w);if(!x||x.tier<0)return;addDoc("spent",{week:x.w,by:x.win,name:b.dataset.p,tier:x.tier,date:ymd(new Date())},spent);toast(nm(x.win)+" claims: "+b.dataset.p)}
+else if(a==="logdel"){b.dataset.t==="q"?delDoc("quests",b.dataset.k,quests):delDoc("spent",b.dataset.k,spent)}
+});
+$("thisweek").addEventListener("click",()=>{sel=ymd(new Date());render()});
+$("addpts").addEventListener("submit",e=>{e.preventDefault();const by=Number($("ap_who").value),pts=Math.round(Number($("ap_pts").value)),why=$("ap_why").value.trim()||"Extra points",date=$("ap_date").value||sel;if(!pts){toast("Enter some points");return}
+addDoc("quests",{qid:"manual",name:why.slice(0,80),pts,kind:"x",by,date},quests);$("ap_why").value="";toast(nm(by)+(pts>=0?" +":" ")+pts+" points")});
+$("saveNames").addEventListener("click",async()=>{names=[$("n0").value.trim()||"Player 1",$("n1").value.trim()||"Player 2"];render();toast("Names saved");if(db)db.doc("game/settings").set({names,skin})});
+
+applySkin("arcade");
+const stores={days,quests,spent};let pending=0,lastLoad=0;
+function setStatus(t){$("status").textContent=t}
+function cacheSave(){try{localStorage.setItem("cq-cache",JSON.stringify({days,quests,spent,names,skin}))}catch(e){}}
+function apply(all){for(const c in stores){const st=stores[c];for(const k in st)delete st[k];Object.assign(st,all[c]||{})}const set=(all.settings||{}).game;if(set){if(set.names)names=set.names.slice();if(set.skin)applySkin(set.skin)}}
+try{const c=JSON.parse(localStorage.getItem("cq-cache")||"null");if(c){apply({days:c.days,quests:c.quests,spent:c.spent,settings:{game:{names:c.names,skin:c.skin}}})}}catch(e){}
+render();
+async function pull(){if(!SHEET_API_URL||pending||rolling)return;try{const r=await fetch(SHEET_API_URL,{cache:"no-store"});const j=await r.json();if(!j.ok)throw 0;if(pending)return;apply(j.data);cacheSave();lastLoad=Date.now();setStatus("Synced");render()}catch(e){setStatus(lastLoad?"Offline, showing last scores":"Can't reach the sheet yet")}}
+async function push(op,col,id,data){cacheSave();if(!SHEET_API_URL)return;pending++;setStatus("Saving…");try{const r=await fetch(SHEET_API_URL,{method:"POST",body:JSON.stringify({op,col,id,data})});const j=await r.json();if(!j.ok)throw 0;setStatus("Synced")}catch(e){setStatus("Not saved");toast("Couldn't save to the sheet. Check your connection.")}finally{pending--}}
+db={doc(path){const[col,id]=path.split("/");return{set:d=>push("set",col==="game"?"settings":col,col==="game"?"game":id,d),delete:()=>push("delete",col,id)}}};
+if(!SHEET_API_URL)setStatus("Not connected to a sheet yet: scores save on this device only");else{setStatus("Loading…");pull();setInterval(pull,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull()})}
+}
+</script>
+</body>
+</html>

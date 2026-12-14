@@ -4,6 +4,10 @@ Chore Quest is a two-player chore game. Each weekday you roll to split two chore
 
 Scores are kept in a Google Sheet called **Chore Quest Data**, so both phones see the same board.
 
+## One-time setup: turn on the website
+
+In this repo on GitHub, go to **Settings > Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, pick **main** and **/ (root)**, and click **Save**. After a minute the game is live at https://asolo-git.github.io/Chore-Board/
+
 ## One-time setup: connect the sheet
 
 1. Open the **Chore Quest Data** sheet in Google Sheets.

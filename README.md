@@ -6,7 +6,7 @@ Scores are kept in a Google Sheet called **Chore Quest Data**, so both phones se
 
 ## One-time setup: turn on the website
 
-In this repo on GitHub, go to **Settings > Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, pick **main** and **/ (root)**, and click **Save**. After a minute the game is live at https://asolo-git.github.io/chore-quest/
+In this repo on GitHub, go to **Settings > Pages**. Under **Build and deployment**, set **Source** to **Deploy from a branch**, pick **main** and **/ (root)**, and click **Save**. After a minute the game is live at https://asolo-git.github.io/Chore-Quest/
 
 ## One-time setup: connect the sheet
 

@@ -10,8 +10,8 @@ In this repo on GitHub, go to **Settings > Pages**. Under **Build and deployment
 
 ## One-time setup: connect the sheet
 
-1. Open the **Chore Quest Data** sheet in Google Sheets.
-2. Go to **Extensions > Apps Script**. Delete what's there and paste in everything from [`apps-script/Code.gs`](apps-script/Code.gs). Save.
+1. Go to [script.google.com](https://script.google.com), signed in as the Google account that owns the **Chore Quest Data** sheet, and click **New project**. (If you're signed in to several Google accounts, use the account picker at the top right, or a private window.)
+2. Delete what's there and paste in everything from [`apps-script/Code.gs`](apps-script/Code.gs). Save.
 3. Click **Deploy > New deployment**. Choose the type **Web app**, set **Execute as: Me** and **Who has access: Anyone**, then click **Deploy**. Approve the permissions Google asks for.
 4. Copy the **Web app URL** (it ends in `/exec`).
 5. In this repo, open `index.html`, find `const SHEET_API_URL="";` and paste the URL between the quotes. Commit the change.

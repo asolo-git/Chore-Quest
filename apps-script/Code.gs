@@ -1,12 +1,14 @@
 // Chore Quest: Google Sheets bridge.
-// Paste this into the spreadsheet's Extensions > Apps Script, then
+// Paste this into a new project at script.google.com (or the sheet's
+// Extensions > Apps Script), then
 // Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone).
 // Copy the web app URL into SHEET_API_URL in index.html.
 
+const SHEET_ID = '1LfPy9cabB2siWF5y__NIX1RXRXRlxBmqvuF9aB3GAME'; // Chore Quest Data
 const COLLECTIONS = ['days', 'quests', 'spent', 'settings'];
 
 function sheetFor_(name) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
